@@ -1,4 +1,5 @@
 import { daisyPalettes } from './daisyui-palettes.js';
+import { normalizePhotoCredit } from './commons-photos.js';
 import { getActivityArt } from './activity-art.js';
 import { getDestinationPhoto } from './destination-photos.js';
 import { normalizeHours } from './opening-hours.js';
@@ -98,7 +99,7 @@ export function validateTrip(input) {
     travelers: string(input.travelers ?? '', 'travelers', 250), tagline: string(input.tagline ?? '', 'trip description', 500),
     timezone: string(input.timezone ?? 'Asia/Tokyo', 'timezone', 80, true), themeId: input.themeId,
     ...(input.layoutId ? {layoutId:input.layoutId} : {}), ...(customColors ? {customColors} : {}),
-    coverImage: image(input.coverImage), activities: input.activities.map(a => {
+    coverImage: image(input.coverImage), ...(input.coverImage&&input.coverPhotoCredit ? {coverPhotoCredit:normalizePhotoCredit(input.coverPhotoCredit)} : {}), activities: input.activities.map(a => {
       if (!a || !dateValid(a.date) || a.date < input.startDate || a.date > input.endDate) throw new Error('Every activity must fall within the trip dates.');
       if (ids.has(a.id)) throw new Error('Each activity needs a unique ID.');
       ids.add(a.id);
@@ -110,9 +111,10 @@ export function validateTrip(input) {
       if(a.coordinates && !validCoordinates(a.coordinates)) throw new Error('Enter valid latitude and longitude.');
       if(a.placeAddress != null) string(a.placeAddress,'place address',250);
       const openingHours=normalizeHours(a.openingHours);
+      const photoCredit=a.image&&a.photoCredit?normalizePhotoCredit(a.photoCredit):undefined;
       const cost = a.cost === '' || a.cost == null ? null : a.cost;
       if (cost !== null && (typeof cost !== 'number' || !Number.isFinite(cost) || cost < 0 || cost > 100000000)) throw new Error('Costs must be positive numbers.');
-      return { id: string(a.id, 'activity ID', 100, true), title: string(a.title, 'activity title', 160, true), place: string(a.place ?? '', 'place', 250), date: a.date, startTime: a.startTime || '', endTime: a.endTime || '', category: a.category, status: a.status, notes: string(a.notes ?? '', 'activity notes', 3000), privateNotes: string(a.privateNotes ?? '', 'private notes', 3000), mapUrl: a.mapUrl || '', ...(openingHours ? {openingHours} : {}), ...(a.googlePlaceId ? {googlePlaceId:validPlaceId(a.googlePlaceId)} : {}), ...(a.coordinates ? {coordinates:validCoordinates(a.coordinates)} : {}), ...(a.placeAddress ? {placeAddress:a.placeAddress} : {}), image: image(a.image), cost, currency: string(a.currency ?? 'JPY', 'currency', 3, true) };
+      return { id: string(a.id, 'activity ID', 100, true), title: string(a.title, 'activity title', 160, true), place: string(a.place ?? '', 'place', 250), date: a.date, startTime: a.startTime || '', endTime: a.endTime || '', category: a.category, status: a.status, notes: string(a.notes ?? '', 'activity notes', 3000), privateNotes: string(a.privateNotes ?? '', 'private notes', 3000), mapUrl: a.mapUrl || '', ...(openingHours ? {openingHours} : {}), ...(a.googlePlaceId ? {googlePlaceId:validPlaceId(a.googlePlaceId)} : {}), ...(a.coordinates ? {coordinates:validCoordinates(a.coordinates)} : {}), ...(a.placeAddress ? {placeAddress:a.placeAddress} : {}), image: image(a.image), ...(photoCredit?{photoCredit}:{}), cost, currency: string(a.currency ?? 'JPY', 'currency', 3, true) };
     }),
   };
   try { new Intl.DateTimeFormat('en', { timeZone: trip.timezone }); } catch { throw new Error('Enter a valid timezone, such as Asia/Tokyo or Europe/Paris.'); }

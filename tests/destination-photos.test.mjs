@@ -47,6 +47,7 @@ test('the in-app photo search selects and saves a cover without changing the iti
   const $=s=>document.querySelector(s);
   try {
     await import('../app/app.js');$('[data-guidance-choice="decline"]').click();$('[data-action="cover"]').click();
+    $('[data-photo-tab="built-in"]').click();
     const search=$('#destination-photo-search');assert.ok(search);
     search.value='台北';search.dispatchEvent(new Event('input',{bubbles:true}));
     assert.equal($('#destination-photo-gallery').querySelectorAll('[data-action="pick-photo"]').length,1);

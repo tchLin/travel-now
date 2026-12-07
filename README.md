@@ -120,6 +120,10 @@ GeoNames data is **CC BY 4.0**, separate from the photographs' CC0 license. The 
 
 ## Next steps
 
+Photo selection separates uploads, built-in photos, and live place-photo search. The live search uses Wikimedia Commons directly with anonymous CORS requests; it needs no API key or backend. Results are filtered to explicitly identified CC0/public-domain JPEG, PNG, or WebP images with a long edge of at least 1600px, a short edge of at least 600px, no listed restrictions, at most 40 megapixels, and at most 20 MB. This is a limited licensed subset, not exhaustive coverage of every destination. More results continues the Commons search when available; network errors are distinguished from empty results.
+
+Search only loads thumbnails. Selecting a result downloads the original and opens a crop preview; confirmation embeds an up-to-1800px JPEG in the trip without upscaling. Source page, author, license, retrieval time, and modification status are preserved in optional `coverPhotoCredit` / activity `photoCredit` records and JSON backups. Exported slides retain source/license links and embedded photos work offline. Replacing a photo clears its old source record. User uploads accept JPEG, PNG, and WebP up to 10 MB; the existing per-image JSON size limit remains in effect.
+
 Multiple saved trips, authenticated group sharing, votes/comments, production place lookup, and additional slide types. See the design plan for the full roadmap. This prototype has no account system or shared cloud trip database.
 
 ### Theme palettes
