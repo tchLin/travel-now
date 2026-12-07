@@ -1,6 +1,8 @@
 # Travel Now
 
-A cozy trip studio for turning family and friend itineraries into portable HTML slide decks.
+A personal travel fieldbook for turning family and friend itineraries into portable HTML slide decks.
+
+The editor uses an ink-blue, warm-paper, and vermilion identity: a photographic opening spread, a fieldbook setup form, indexed days, and ruled itinerary rows. Its shell is independent of the 27 export themes. Motion stays brief and respects reduced-motion preferences. The interface supports English, Simplified Chinese, and Traditional Chinese without adding runtime dependencies.
 
 **Live app:** <https://tchlin.github.io/travel-now/>
 
@@ -26,7 +28,7 @@ npm run build
 
 ## Free public hosting on GitHub Pages
 
-The public repository is <https://github.com/tchLin/travel-now>. GitHub Pages serves the built site from the root of the `gh-pages` branch. No OpenAI hosting, paid hosting plan, custom domain, backend, or API key is required.
+The public repository is <https://github.com/tchLin/travel-now>. GitHub Pages serves the built site from the root of the `gh-pages` branch. No paid hosting plan, custom domain, backend, or API key is required.
 
 To publish an update after pushing your source changes to `main`:
 
@@ -41,12 +43,13 @@ The source repository and app are public. Each visitor's edited itinerary remain
 ## Try it
 
 1. Choose English, 简体中文, or 繁體中文 in the header. Start with a blank destination and create your trip, or explicitly open the Kyoto example.
-2. Add an activity, enter a place keyword, and check the generated Maps search link. Confirm the name/address, then paste a direct share link in the field immediately below it.
-3. Add optional opening hours from text, JSON-LD, or an HTML/JSON/text file. Choose a cozy illustration, filter by region/activity, or upload your own photo.
-4. Change dates, drag activities to reorder, or use the accessible Move up/Move down buttons. Edit an activity's date to move it to another day. Delete directly from its itinerary card; **Undo last change** restores it.
-5. Use **Choose a theme** or **Themes & styles** to see all 27 presets. Filter by Timeline journal, Editorial spread, Photo story, Postcards, Scrapbook, or Minimal itinerary. Themes are named for their mood and work with any destination; existing theme IDs remain supported.
-6. Preview your slides and open **Export & share**.
-7. Download self-contained HTML, a JSON backup, or a ZIP with both. Import the JSON to keep editing later.
+2. Search a country or city in English or a recorded local-language alias. City suggestions show country, region, and timezone; selecting a city fills its timezone. Countries spanning multiple zones leave the timezone editable. Travelers and slide themes are set later in Trip details and Themes & styles.
+3. Add an activity, enter a place keyword, and check the generated Maps search link. Confirm the name/address, then paste a direct share link in the field immediately below it.
+4. Add optional opening hours from text, JSON-LD, or an HTML/JSON/text file. Choose one of 27 CC0 destination photographs, filter photographs by country/city/scene, choose an original illustration, or upload your own photo.
+5. Change dates, drag activities to reorder, or use the accessible Move up/Move down buttons. Edit an activity's date to move it to another day. Delete directly from its itinerary card; **Undo last change** restores it.
+6. Use **Choose a theme** or **Themes & styles** to see all 27 presets. Filter by Timeline journal, Editorial spread, Photo story, Postcards, Scrapbook, or Minimal itinerary. Themes are named for their mood and work with any destination; existing theme IDs remain supported.
+7. Preview your slides and open **Export & share**.
+8. Download self-contained HTML, a JSON backup, or a ZIP with both. Import the JSON to keep editing later.
 
 The setup screen visually introduces the three main stages. On arrival, a dialog asks whether you want guidance. Accept to see a five-step guide covering details, activities, themes, preview, and export; for a new trip it waits until setup is complete. Decline or dismiss to continue on your own. The choice lasts for this tab session, and there is no Start here button. Styled dropdowns support pointer input, arrow keys, Enter, Escape, and type-to-select; editable suggestions also accept custom text. Touch selection completes on release and ignores swipes/canceled gestures, including when the input loses focus before a click.
 
@@ -75,6 +78,7 @@ Preview dates use a short month/day heading with weekday and year on a separate 
 - `app/trip.js`: versioned trip schema, validation, themes, example data, map links.
 - `app/export.js`: portable slide renderer, photo embedding, ZIP generation.
 - `app/styles.css`: responsive editor styles.
+- `app/fieldbook.css`: fieldbook identity, opening spread, editor refinements, and responsive/reduced-motion rules; loaded after the base and guidance styles.
 - `app/i18n.js`: English, Simplified Chinese, and Traditional Chinese interface strings.
 - `app/dropdowns.js`: accessible styled select and suggestion menus.
 - `app/guidance.js` and `app/guidance.css`: optional arrival prompt and session preference.
@@ -96,14 +100,32 @@ Paste hours or import plain text, schema.org opening-hours JSON-LD, or HTML cont
 
 Automatic retrieval is a future integration: [Google Place Details](https://developers.google.com/maps/documentation/places/web-service/place-details) offers hours, subject to [billing](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing) and [data policies](https://developers.google.com/maps/documentation/places/web-service/policies). Arbitrary URL scraping from a static page is limited by [browser CORS rules](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS).
 
-## Starter image credits
+## Destination photographs and licensing
 
-Photos are bundled from Unsplash for the prototype and are visual inspiration rather than verified place photos:
+The bundled library contains 27 CC0 photographs across 19 cities/regions, including Kyoto, Tokyo, Seoul, Busan, Taipei, Beijing, Shanghai, Paris, Berlin, Bangkok, Singapore, and Melbourne. Known destinations receive a matching cover when creating a trip. Cover and activity dialogs have a searchable photo library with per-image source links. Full images are up to 1,800 px; gallery thumbnails are loaded separately. Photos embed into offline HTML/JSON exports.
 
-- Kyoto street: <https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e>
-- Japanese lunch: <https://images.unsplash.com/photo-1519984388953-d2406bc725e1>
-- Kyoto sunset: <https://images.unsplash.com/photo-1512692723619-8b3e68365c9c>
+[Photo sources and license records](docs/PHOTO_SOURCES.md) document the per-image Commons CC0 records, photographers, archived source links, dimensions, hashes, and review date. CC0 is a public-domain dedication, not a statement that a work was never copyrighted or a blanket guarantee about depicted subjects. The former three Unsplash starter files have been replaced with audited CC0 photographs under the same filenames for saved-trip compatibility. Existing user-uploaded or embedded photos are outside this audit.
+
+Rebuild the library with `python3 scripts/build-photo-library.py` (Python 3 and Pillow required).
+
+## Global destination and timezone search
+
+The bundled GeoNames snapshot contains **237,728 cities/towns and 252 country/territory records**. It uses the `cities500` extract: cities over 500 inhabitants and administrative seats, not every settlement in the world. Smaller or missing destinations can still be entered freely. Search accepts canonical and alternative names, including Chinese aliases when the source records them, and ignores accents. Identical city names are distinguished by country, administrative region, and timezone.
+
+Opening the destination menu lists all 252 country/territory records. Typing an exact country name also lists up to 60 of its largest cities; typing a city name searches the full city index and returns up to 60 matches.
+
+Typing loads only a matching prefix shard from this app's own host; the entire dataset is not loaded at startup and queries are not sent to a third-party geocoder. Shards are cached for the current page session. Search failure leaves manual entry available. Country choices and supported timezone identifiers are available without city downloads. A selected city fills its timezone; a country with multiple timezones does not silently choose one. Users can override it. Timezone search accepts IANA names and city names.
+
+GeoNames data is **CC BY 4.0**, separate from the photographs' CC0 license. The UI links to the data source and license. The snapshot, scope, input hashes and attribution are in `app/data/locations/metadata.json`. Names and timezone boundaries can change. To refresh, download `cities500.zip`, `countryInfo.txt`, `admin1CodesASCII.txt`, and `timeZones.txt` from [GeoNames](https://download.geonames.org/export/dump/), then run `python3 scripts/build-location-data.py /path/to/downloads` and review the resulting changes and snapshot date.
 
 ## Next steps
 
 Multiple saved trips, authenticated group sharing, votes/comments, production place lookup, and additional slide types. See the design plan for the full roadmap. This prototype has no account system or shared cloud trip database.
+
+### Theme palettes
+
+The 27 slide themes cover saturated colors, dark palettes, monochrome, and soft colors across six layout families. Existing theme IDs remain compatible with saved JSON. Picker samples use “Your text here” (「輸入文字」), while actual trip content stays unchanged.
+
+Four palettes adapt daisyUI 5.5.14 (MIT): Cyberpunk, Dracula, Synthwave, and Forest. Sources and the license are bundled in `app/vendor/daisyui/`; the license also travels with exported HTML. These are local color tokens, with no CDN or framework dependency. Preset slide and card text colors meet a 4.5:1 contrast ratio.
+
+Theme selection has three levels: layout, color palette, and fine-tuning. Palette filters combine color family and light/vivid/dark tone. Optional `layoutId` and `customColors` (background/ink/accent, six-digit hex) are saved in the existing version-1 JSON. Older files use their preset layout. Choosing a palette preserves the layout and resets custom colors; changing layout preserves all colors. The color editor reports text contrast and can restore the preset.

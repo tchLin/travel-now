@@ -10,7 +10,8 @@ test('phone navigation reveals the requested panel and makes theme selection vis
   window.happyDOM.setViewport({width:390,height:844});
   for(const name of ['document','localStorage','location','Event','KeyboardEvent','NodeFilter','FormData','innerHeight','innerWidth'])globalThis[name]=window[name];
   globalThis.addEventListener=window.addEventListener.bind(window);globalThis.setTimeout=window.setTimeout.bind(window);globalThis.clearTimeout=window.clearTimeout.bind(window);
-  document.head.innerHTML='<style>'+await readFile(new URL('../app/styles.css',import.meta.url),'utf8')+'</style>';
+  const styles=await Promise.all(['styles.css','guidance.css','fieldbook.css'].map(file=>readFile(new URL(`../app/${file}`,import.meta.url),'utf8')));
+  document.head.innerHTML='<style>'+styles.join('\n')+'</style>';
   document.body.innerHTML='<div id="app"></div><dialog id="dialog"></dialog><div id="toast"></div><input id="import-file" type="file">';
   localStorage.setItem('travel-now:trip:v1',JSON.stringify(demoTrip()));
   const $=selector=>document.querySelector(selector), style=selector=>window.getComputedStyle($(selector));
@@ -36,11 +37,12 @@ test('phone navigation reveals the requested panel and makes theme selection vis
       for(const selector of ['.section-tabs [data-tab="styles"]','[data-action="styles"]']){
         tap($(selector));assert.ok($('.styles-section'));assert.equal($('#tab-styles').getAttribute('aria-selected'),'true');assert.equal(document.activeElement,$('#editor-panel'));assert.equal(scrolls.at(-1).id,'editor-panel');assert.equal(scrolls.at(-1).options.block,'start');assert.equal($('.mobile-days'),null);
       }
-      assert.equal(document.querySelectorAll('.theme-card').length,27);
+      assert.equal(document.querySelectorAll('.layout-card').length,6);
       assert.equal(new Set([...document.querySelectorAll('.theme-demo')].map(el=>[...el.classList].find(c=>c.startsWith('demo-')))).size,6);
     });
     await t.test('every layout saves, shows its selection, and appears in full preview',()=>{
       for(const layout of themeLayouts){
+        tap($('[data-step="layout"]'));
         tap($(`[data-layout="${layout.id}"]`));const theme=themes.find(item=>item.layout===layout.id);
         tap($(`[data-action="theme"][data-id="${theme.id}"]`));
         assert.equal(JSON.parse(localStorage.getItem('travel-now:trip:v1')).themeId,theme.id);
@@ -50,6 +52,27 @@ test('phone navigation reveals the requested panel and makes theme selection vis
         assert.ok($('#full-frame').srcdoc.includes(`class="slide cover-slide ${layout.id}"`));assert.ok($('#full-frame').srcdoc.includes(`--paper:${theme.background}`));
         tap($('#dialog [data-action="close"]'));
       }
+    });
+    await t.test('color drilldown and fine-tuning preserve the chosen layout and saved content',()=>{
+      const saved=()=>JSON.parse(localStorage.getItem('travel-now:trip:v1'));
+      const before=saved();
+      tap($('[data-action="theme-family"][data-value="blue"]'));
+      tap($('[data-action="theme-tone"][data-value="vivid"]'));
+      assert.equal(document.querySelectorAll('.palette-grid .theme-card').length,2);
+      tap($('[data-action="theme"][data-id="theme-2"]'));
+      assert.equal(saved().layoutId,before.layoutId);
+      tap($('[data-step="adjust"]'));
+      const background=$('[data-theme-color="background"]');background.value='#151020';background.dispatchEvent(new Event('change',{bubbles:true}));
+      assert.equal(saved().customColors.background,'#151020');
+      assert.equal(saved().layoutId,before.layoutId);
+      tap($('.theme-selection [data-action="preview"]'));
+      assert.ok($('#full-frame').srcdoc.includes('--paper:#151020'));
+      tap($('#dialog [data-action="close"]'));
+      tap($('[data-step="layout"]'));tap($('[data-layout="journal"]'));
+      assert.equal(saved().customColors.background,'#151020');
+      tap($('[data-step="adjust"]'));tap($('[data-action="theme-reset"]'));
+      assert.equal(saved().customColors,undefined);assert.equal(saved().layoutId,'journal');
+      assert.deepEqual(saved().activities,before.activities);
     });
     await t.test('More exposes language, import, new trip, cover, and preview without losing state',()=>{
       tap($('.mobile-tools-button'));

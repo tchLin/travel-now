@@ -5,6 +5,23 @@ import { demoTrip, themes, themeLayouts } from '../app/trip.js';
 import { activityArt } from '../app/activity-art.js';
 import { renderDeck } from '../app/export.js';
 
+test('every palette keeps normal text readable on both slide and card surfaces',()=>{
+  const luminance=hex=>{
+    const [r,g,b]=hex.slice(1).match(/../g).map(channel=>parseInt(channel,16)/255)
+      .map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4);
+    return .2126*r+.7152*g+.0722*b;
+  };
+  for(const theme of themes){
+    for(const surface of [theme.background,theme.surface]){
+      const [lo,hi]=[luminance(surface),luminance(theme.ink)].sort((a,b)=>a-b);
+      assert.ok((hi+.05)/(lo+.05)>=4.5,`${theme.name}: normal text needs 4.5:1 contrast`);
+    }
+    const trip=demoTrip();trip.themeId=theme.id;
+    assert.ok(renderDeck(trip).includes(`--surface:${theme.surface}`));
+  }
+  assert.match(renderDeck(demoTrip()),/MIT License[\s\S]*Copyright \(c\) 2020 Pouya Saadeghi/);
+});
+
 test('compact slide layouts preserve image, text-only, empty, and continued days across every theme',()=>{
   const window=new Window({settings:{enableJavaScriptEvaluation:false,enableCSSFileLoading:false}});
   try {

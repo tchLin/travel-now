@@ -1,0 +1,17 @@
+daisyUI 5.5.14 — MIT License
+Author: Pouya Saadeghi
+Project: https://github.com/saadeghi/daisyui
+License: https://cdn.jsdelivr.net/npm/daisyui@5.5.14/LICENSE
+
+Unmodified source palettes:
+https://cdn.jsdelivr.net/npm/daisyui@5.5.14/theme/cyberpunk.css
+https://cdn.jsdelivr.net/npm/daisyui@5.5.14/theme/dracula.css
+https://cdn.jsdelivr.net/npm/daisyui@5.5.14/theme/synthwave.css
+https://cdn.jsdelivr.net/npm/daisyui@5.5.14/theme/forest.css
+
+Travel Now adapts base-100, base-content, primary and base-200 as
+background, ink, accent and card surface in ../../daisyui-palettes.js.
+OKLCH values are converted to sRGB hex, with out-of-gamut channels clipped.
+Display names: Yellow & Pink, Charcoal & Pink, Indigo & Neon, Black & Green.
+Only these color palettes are used; the CSS framework is not loaded.
+All assets are local. LICENSE is also embedded in portable HTML exports.

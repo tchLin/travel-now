@@ -2,6 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { demoTrip, validateTrip, themes, themeLayouts, destinations, datesBetween, mapsUrl, publicTrip, slidesFor, safeImage } from '../app/trip.js';
 import { renderDeck, zipFiles } from '../app/export.js';
+import { themeFor } from '../app/trip.js';
+import { paletteMatches, textContrast } from '../app/theme-options.js';
+
+test('layout and custom colors survive JSON round trips and export safely',()=>{
+  const original=demoTrip();
+  const edited=validateTrip({...original,themeId:'theme-2',layoutId:'scrapbook',customColors:{background:'#101020',ink:'#FFFFFF',accent:'#ffcc00'}});
+  const restored=validateTrip(JSON.parse(JSON.stringify(edited)));
+  assert.deepEqual(restored,edited);
+  assert.deepEqual(restored.activities,original.activities);
+  const theme=themeFor(restored);
+  assert.equal(theme.layout,'scrapbook');assert.equal(theme.ink,'#ffffff');assert.equal(theme.surface,'#101020');
+  const html=renderDeck(restored);
+  assert.match(html,/cover-slide scrapbook/);assert.match(html,/--paper:#101020;--ink:#ffffff;--accent:#ffcc00;--surface:#101020/);
+  assert.equal(themeFor(original).layout,themeFor(original.themeId).layout,'old files retain their layout');
+  assert.throws(()=>validateTrip({...edited,layoutId:'unknown'}),/layout/);
+  assert.throws(()=>validateTrip({...edited,customColors:{...edited.customColors,ink:'red;}</style><script>alert(1)</script>'}}),/hex color/);
+  assert.throws(()=>validateTrip({...edited,customColors:{background:'#ffffff'}}),/hex color/);
+  assert.ok(textContrast('#000000','#ffffff')>=21);
+  assert.equal(textContrast('#ffffff','#ffffff'),1);
+  assert.ok(paletteMatches(themes[2],'blue','vivid'));
+  assert.ok(!paletteMatches(themes[2],'green','vivid'));
+});
 
 test('all 27 styles are destination-neutral, with six distinct layout families', () => {
   assert.equal(themes.length, 27);

@@ -89,7 +89,7 @@ No live collaboration, cloud trip storage, real-time Google place/photo lookup, 
 
 ## Hosting decision
 
-The user selected free, public GitHub Pages hosting instead of OpenAI hosting. The public `tchLin/travel-now` repository holds source on `main` and static output on `gh-pages`. The app uses relative asset paths so it works at `/travel-now/`. Publication runs checks and builds locally, then pushes static output without force-pushing. No OpenAI deployment is used.
+The user selected free, public GitHub Pages hosting. The public `tchLin/travel-now` repository holds source on `main` and static output on `gh-pages`. The app uses relative asset paths so it works at `/travel-now/`. Publication runs checks and builds locally, then pushes static output without force-pushing.
 
 ## UX and Chinese-language revision
 

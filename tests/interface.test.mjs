@@ -18,13 +18,17 @@ test('onboarding, menus, tour, translations, and saved content work together', a
     await import('../app/app.js');
     assert.equal($('[data-action="guide"]'),null);
     $('[data-guidance-choice="accept"]').click();
-    await t.test('first visit starts with a destination-free form and all 27 styles',()=>{
+    await t.test('first visit asks for essentials and defers travelers and theme selection',()=>{
       assert.ok($('#setup-form'));
       assert.equal($('#setup-form [name="destination"]').value,'');
-      assert.equal($('#setup-form [name="themeId"]').options.length,27);
+      assert.equal($('#setup-form [name="themeId"]'),null);
+      assert.equal($('#setup-form [name="travelers"]'),null);
       assert.equal($('.activity-card'),null);
       const dest=$('[name="destination"]');dest.click();
       assert.equal(dest.getAttribute('aria-expanded'),'true');
+      assert.equal(dest.parentElement.querySelectorAll('[role="option"]').length,252);
+      assert.equal(dest.parentElement.querySelector('.dropdown-hint'),null);
+      assert.equal(dest.placeholder,'Search country or city');
       const item=[...dest.parentElement.querySelectorAll('[role="option"]')].find(el=>el.textContent==='France');item.click();
       assert.equal(dest.value,'France');assert.equal(dest.getAttribute('aria-expanded'),'false');
     });
@@ -40,8 +44,10 @@ test('onboarding, menus, tour, translations, and saved content work together', a
       $('#setup-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
       assert.ok($('#tour-panel'));assert.match($('#tour-title').textContent,/基本信息/);
       assert.equal($('.page-heading h1').textContent,'Next');
+      assert.equal($('#details-form [name="travelers"]').value,'');
+      assert.equal(JSON.parse(localStorage.getItem('travel-now:trip:v1')).themeId,newTrip().themeId);
       click('tour-next');assert.ok($('[data-tour="activities"]'));
-      click('tour-next');assert.equal(document.querySelectorAll('.theme-card').length,27);
+      click('tour-next');assert.equal(document.querySelectorAll('.layout-card').length,6);
       click('tour-next');assert.ok($('[data-tour="preview"]'));
       click('tour-next');assert.ok($('[data-tour="export"]'));
       click('tour-next');assert.equal($('#tour-panel'),null);
@@ -63,9 +69,13 @@ test('onboarding, menus, tour, translations, and saved content work together', a
       assert.equal($('.activity-body>p').textContent,'Next');
       assert.match($('.category').textContent,/美食飲品/);
       assert.match($('[data-action="share"]').textContent,/匯出與分享/);
-      click('styles');assert.equal(document.querySelectorAll('.theme-card').length,27);
-      assert.ok(!$('.theme-grid').textContent.includes('Moss & Linen'));
-      assert.match($('.theme-grid').textContent,/苔綠亞麻/);
+      click('styles');$('[data-step="palette"]').click();assert.equal(document.querySelectorAll('.theme-card').length,27);
+      assert.ok(!$('.theme-grid').textContent.includes('Cream & Green'));
+      assert.match($('.theme-grid').textContent,/米白與綠/);
+      for(const preview of document.querySelectorAll('.theme-demo')){
+        assert.match(preview.textContent,/輸入文字/);
+        assert.doesNotMatch(preview.textContent,/值得回憶|Wish you were here|Little memories/);
+      }
       const stored=JSON.parse(localStorage.getItem('travel-now:trip:v1'));
       assert.equal(stored.destination,'France');assert.equal(stored.language,'zh-TW');assert.equal(stored.activities[0].notes,'Next');
     });
@@ -78,6 +88,8 @@ test('onboarding, menus, tour, translations, and saved content work together', a
       [...field.parentElement.querySelectorAll('[role="option"]')].find(el=>el.textContent==='德國').click();
       assert.equal(field.value,'德國');
       field.value='My custom destination';field.dispatchEvent(new Event('input',{bubbles:true}));
+      assert.equal(field.value,'My custom destination');
+      field.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
       assert.equal(field.getAttribute('aria-expanded'),'false');
       click('cancel-create');assert.equal($('.page-heading h1').textContent,'Next');
     });

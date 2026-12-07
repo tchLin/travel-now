@@ -56,16 +56,17 @@ test('language round trips, direct deletion, and destination-neutral themes work
       assert.equal($('#dialog').open,false);assert.equal(document.activeElement,$('[data-action="undo"]'));
       click('undo');assert.deepEqual(saved().activities,before.activities);assert.ok($('.activity-card[data-id="a1"]'));
     });
-    await t.test('themes filter by layout without countries, while saved theme IDs remain compatible',()=>{
+    await t.test('layouts and palettes are independent and preserve trip content',()=>{
       const activities=saved().activities;click('styles');
-      assert.equal(document.querySelectorAll('.theme-card').length,27);
+      assert.equal(document.querySelectorAll('.layout-card').length,6);
       assert.doesNotMatch($('.styles-section').textContent,/Japan|Korea|France|Germany|China|Spain|Europe|Kyoto|Seoul|Paris/);
       assert.equal($('[data-action="region"]'),null);
       for(const {id:layout} of themeLayouts){
-        $(`[data-layout="${layout}"]`).click();assert.equal(document.querySelectorAll('.theme-card').length,themes.filter(theme=>theme.layout===layout).length);
+        $('[data-step="layout"]').click();$(`[data-layout="${layout}"]`).click();assert.equal(document.querySelectorAll('.theme-card').length,27);
+        assert.equal(saved().layoutId,layout);
         const card=$('.theme-card'),id=card.dataset.id;card.click();assert.equal(saved().themeId,id);assert.deepEqual(saved().activities,activities);
       }
-      $('[data-layout="All styles"]').click();language('zh-TW');language('en');
+      $('[data-step="palette"]').click();language('zh-TW');language('en');
       assert.doesNotMatch($('.styles-section').textContent,/\p{Script=Han}/u);
       click('home');click('add');assert.equal($('#art-region-filter').options.length,10);assert.equal($('#art-region-filter').value,'japan');click('close');
     });
