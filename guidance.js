@@ -79,7 +79,6 @@ export function createArrivalGuidance({
     dialog.className = 'arrival-guidance';
     dialog.setAttribute('aria-labelledby', 'arrival-guidance-title');
     dialog.setAttribute('aria-describedby', 'arrival-guidance-description arrival-guidance-note');
-    const intro = document.createElement('p'); intro.className = 'overline';
     const title = document.createElement('h2'); title.id = 'arrival-guidance-title';
     const description = document.createElement('p'); description.id = 'arrival-guidance-description'; description.className = 'muted';
     const note = document.createElement('p'); note.id = 'arrival-guidance-note'; note.className = 'form-hint';
@@ -87,14 +86,13 @@ export function createArrivalGuidance({
     const decline = document.createElement('button'); decline.type = 'button'; decline.className = 'quiet'; decline.dataset.guidanceChoice = 'decline';
     const accept = document.createElement('button'); accept.type = 'button'; accept.className = 'primary'; accept.dataset.guidanceChoice = 'accept';
     for (const [element, message] of [
-      [intro, 'A little help getting started?'],
       [title, 'Would you like a quick tour?'],
       [description, 'We can show you how to plan your days, choose a theme, preview your slides, and share your trip.'],
       [note, 'For a new trip, the tour begins after you finish the setup form.'],
       [decline, 'No thanks'], [accept, 'Yes, guide me'],
     ]) element.dataset.guidanceMessage = message;
     actions.append(decline, accept);
-    dialog.append(intro, title, description, note, actions);
+    dialog.append(title, description, note, actions);
     decline.addEventListener('click', () => choose(false));
     accept.addEventListener('click', () => choose(true));
     dialog.addEventListener('cancel', event => { event.preventDefault(); choose(false); });
