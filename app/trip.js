@@ -134,20 +134,20 @@ export function slidesFor(trip) {
 }
 export function newTrip() {
   const now = new Date(), date = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  return { schemaVersion: 1, language: 'en', id: uid(), title: 'Our next little adventure', destination: '', startDate: date, endDate: date, travelers: '', tagline: 'Good places. Better company.', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', themeId: 'theme-24', coverImage: '', activities: [] };
+  return { schemaVersion: 1, language: 'en', id: uid(), title: 'My trip', destination: '', startDate: date, endDate: date, travelers: '', tagline: '', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', themeId: 'theme-24', coverImage: '', activities: [] };
 }
 export function demoTrip() {
   const base = { startTime: '', endTime: '', status: 'Confirmed', privateNotes: '', cost: null, currency: 'JPY', image: '', mapUrl: '' };
   return {
-    schemaVersion: 1, language: 'en', id: 'kyoto-demo', title: 'A little Kyoto escape', destination: 'Japan', startDate: '2027-03-22', endDate: '2027-03-26', travelers: 'Alex, Jamie, Sam & you', tagline: 'Slow mornings, hidden tea houses, and a little getting lost together.', timezone: 'Asia/Tokyo', themeId: 'theme-1', coverImage: 'assets/japan.jpg',
+    schemaVersion: 1, language: 'en', id: 'kyoto-demo', title: 'Kyoto itinerary', destination: 'Japan', startDate: '2027-03-22', endDate: '2027-03-26', travelers: 'Alex, Jamie, Sam', tagline: '', timezone: 'Asia/Tokyo', themeId: 'theme-1', coverImage: 'assets/japan.jpg',
     activities: [
-      { ...base, id: 'a1', title: 'A quiet morning in Higashiyama', place: 'Higashiyama, Kyoto', date: '2027-03-22', startTime: '09:00', endTime: '11:00', category: 'Explore', notes: 'Wander the little lanes of Ninenzaka. Take it slow and leave room for a coffee stop.', image: 'assets/japan.jpg' },
-      { ...base, id: 'a2', title: 'A taste of Nishiki Market', place: 'Nishiki Market, Kyoto', date: '2027-03-22', startTime: '12:30', category: 'Food & drink', notes: 'Meet at the west entrance. Pick a few things to share and follow whatever smells good.', cost: 2500, image: 'assets/food.jpg' },
-      { ...base, id: 'a3', title: 'Tea, with nowhere to rush', place: 'Gion, Kyoto', date: '2027-03-22', startTime: '15:00', category: 'Free time', status: 'Optional', notes: 'Find a cozy tea house, write a postcard, and watch the afternoon go by.' },
-      { ...base, id: 'a4', title: 'Under the bamboo canopy', place: 'Arashiyama Bamboo Forest, Kyoto', date: '2027-03-23', startTime: '08:00', category: 'Explore', notes: 'An early start for a peaceful walk. Bring a light layer.' },
-      { ...base, id: 'a5', title: 'Follow the vermilion gates', place: 'Fushimi Inari Taisha, Kyoto', date: '2027-03-24', startTime: '09:00', category: 'Explore', notes: 'Walk as far up the hillside as we feel like. Comfortable shoes recommended.' },
-      { ...base, id: 'a6', title: 'A day with the deer', place: 'Nara Park, Nara', date: '2027-03-25', startTime: '10:00', category: 'Explore', status: 'Tentative', notes: 'A relaxed day trip to Nara. Decide on the train together the evening before.' },
-      { ...base, id: 'a7', title: 'One last coffee', place: 'Kyoto Station, Kyoto', date: '2027-03-26', startTime: '10:00', category: 'Food & drink', notes: 'Swap favorite moments and plan the next little escape.' },
+      { ...base, id: 'a1', title: 'Higashiyama', place: 'Higashiyama, Kyoto', date: '2027-03-22', startTime: '09:00', endTime: '11:00', category: 'Explore', notes: 'Walk through Ninenzaka.', image: 'assets/japan.jpg' },
+      { ...base, id: 'a2', title: 'Nishiki Market', place: 'Nishiki Market, Kyoto', date: '2027-03-22', startTime: '12:30', category: 'Food & drink', notes: 'Meet at the west entrance.', cost: 2500, image: 'assets/food.jpg' },
+      { ...base, id: 'a3', title: 'Tea in Gion', place: 'Gion, Kyoto', date: '2027-03-22', startTime: '15:00', category: 'Free time', status: 'Optional', notes: '' },
+      { ...base, id: 'a4', title: 'Arashiyama Bamboo Forest', place: 'Arashiyama Bamboo Forest, Kyoto', date: '2027-03-23', startTime: '08:00', category: 'Explore', notes: 'Bring a light layer.' },
+      { ...base, id: 'a5', title: 'Fushimi Inari Taisha', place: 'Fushimi Inari Taisha, Kyoto', date: '2027-03-24', startTime: '09:00', category: 'Explore', notes: 'Wear comfortable shoes.' },
+      { ...base, id: 'a6', title: 'Nara Park', place: 'Nara Park, Nara', date: '2027-03-25', startTime: '10:00', category: 'Explore', status: 'Tentative', notes: 'Choose a train the evening before.' },
+      { ...base, id: 'a7', title: 'Coffee at Kyoto Station', place: 'Kyoto Station, Kyoto', date: '2027-03-26', startTime: '10:00', category: 'Food & drink', notes: '' },
     ],
   };
 }

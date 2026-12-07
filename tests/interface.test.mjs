@@ -38,7 +38,9 @@ test('onboarding, menus, tour, translations, and saved content work together', a
       assert.equal(document.documentElement.lang,'zh-CN');
       assert.equal($('#setup-form [name="title"]').value,'Next');
       assert.equal($('#setup-form [name="destination"]').value,'France');
-      assert.match($('.welcome-intro').textContent,/规划一场/);
+      assert.equal($('#setup-title').textContent,translate('New trip','zh-CN'));
+      assert.equal($('.welcome-intro'),null);
+      assert.equal($('.welcome-footer'),null);
     });
     await t.test('creating a trip starts an actionable five-step guide',()=>{
       $('#setup-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));

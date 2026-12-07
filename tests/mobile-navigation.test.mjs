@@ -24,7 +24,7 @@ test('phone navigation reveals the requested panel and makes theme selection vis
         window.happyDOM.setViewport({width,height:844});
         for(const locale of ['en','zh-CN','zh-TW']){
           const select=$('.topbar [name="language"]');select.value=locale;select.dispatchEvent(new Event('change',{bubbles:true}));
-          for(const selector of ['.sidebar','.breadcrumb','.hero-banner','.theme-toolbar','.top-actions>.language-picker','.top-actions>[data-action="import"]'])assert.equal(style(selector).display,'none',`${width}/${locale}: ${selector}`);
+          for(const selector of ['.sidebar','.hero-banner','.theme-toolbar','.top-actions>.language-picker','.top-actions>[data-action="import"]'])assert.equal(style(selector).display,'none',`${width}/${locale}: ${selector}`);
           assert.equal(style('.section-tabs').display,'grid');assert.equal(style('.section-tabs').position,'sticky');
           assert.notEqual(style('.mobile-tools-button').display,'none');assert.notEqual(style('.mobile-days').display,'none');
           assert.equal($('.section-tabs [data-tab="styles"]').textContent,translate('Themes & styles',locale));

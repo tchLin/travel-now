@@ -87,7 +87,7 @@ test('slides split busy days into groups of three and preserve empty days', () =
   assert.deepEqual(firstDay.map(s=>s.activities.length),[3,3,1]);
   trip.activities=[];
   assert.equal(slidesFor(trip).length,6);
-  assert.match(renderDeck(trip),/room for spontaneity/);
+  assert.match(renderDeck(trip),/No activities yet/);
 });
 test('map searches preserve special characters through URL encoding', () => {
   const url=new URL(mapsUrl('Tea & coffee / café','日本'));

@@ -38,7 +38,7 @@ test('compact slide layouts preserve image, text-only, empty, and continued days
       assert.equal(cards[1].querySelector('img'),null);assert.equal(cards[1].querySelector('p'),null,'blank notes create no empty paragraph');
       assert.ok(cards[1].classList.contains('text-only'));
       assert.ok(days[1].classList.contains('single-activity'));assert.equal(days[1].querySelector('h3').textContent,'Visit 3');
-      assert.ok(days.at(-1).textContent.includes('room for spontaneity'));
+      assert.ok(days.at(-1).textContent.includes('No activities yet'));
       assert.equal(window.document.querySelectorAll('.day-image').length,3);
       for(const day of days){assert.ok(day.querySelector(':scope > .timezone-note'));assert.ok(day.querySelector(':scope > footer'));}
     }

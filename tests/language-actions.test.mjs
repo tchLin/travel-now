@@ -35,9 +35,9 @@ test('language round trips, direct deletion, and destination-neutral themes work
       language('zh-TW');click('edit');
       const title=$('#activity-form [name="title"]');title.value='使用者自己寫的標題';
       language('en');assert.equal(title.value,'使用者自己寫的標題');
-      assert.equal($('#activity-form [name="title"]').placeholder,'A slow morning together');
+      assert.equal($('#activity-form [name="title"]').placeholder,'Activity name');
       assert.equal($('#activity-form [name="category"]').parentElement.querySelector('[role="combobox"]').textContent,'Explore');
-      assert.equal($('.illustration-library summary').textContent,'Cozy activity illustrations');
+      assert.equal($('.illustration-library summary').textContent,'Activity illustrations');
       assert.doesNotMatch($('.illustration-library').textContent,/\p{Script=Han}/u);
       const select=$('#activity-form [name="category"]'),control=select.parentElement.querySelector('[role="combobox"]');control.click();
       [...select.parentElement.querySelectorAll('[role="option"]')].find(option=>option.textContent==='Stay').click();
