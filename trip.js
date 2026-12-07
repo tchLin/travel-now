@@ -1,28 +1,31 @@
+import { daisyPalettes } from './daisyui-palettes.js';
 import { getActivityArt } from './activity-art.js';
+import { getDestinationPhoto } from './destination-photos.js';
 import { normalizeHours } from './opening-hours.js';
 import { safeMapUrl, validPlaceId, validCoordinates } from './places.js';
 export const destinations = ['Japan', 'Korea', 'US', 'China', 'France', 'Spain', 'Germany', 'Southeast Asia', 'Europe'];
 const names = [
-  ['Petal Paper', 'Moss & Linen', 'Rainy Window'],
-  ['Warm Timber', 'Caramel Café', 'Meadow Rest'],
-  ['Forest Journal', 'Sea Glass', 'Amber Weekend'],
-  ['Bamboo Sketch', 'Golden Tea', 'Lantern Glow'],
-  ['Sepia Notebook', 'Lavender Cottage', 'Cloud Retreat'],
-  ['Terracotta Days', 'Blue Horizon', 'Honey Sketchbook'],
-  ['Fern & Paper', 'Cocoa Guesthouse', 'Quiet Bookshop'],
-  ['Palm Shade', 'Sunlit Café', 'Rain Garden'],
-  ['Slow Journey', 'Buttercream Bakery', 'Still Water'],
+  ['Yellow & Pink', 'Cream & Green', 'Cobalt Blue'],
+  ['Orange & Black', 'Charcoal & Pink', 'Black & White'],
+  ['Red & White', 'Lime & Ink', 'Cyan & Navy'],
+  ['Violet & Cream', 'Indigo & Neon', 'White & Blue'],
+  ['Pink & Burgundy', 'Ultraviolet', 'Navy & Gold'],
+  ['Terracotta', 'Emerald', 'Silver & Black'],
+  ['Black & Green', 'Chocolate & Orange', 'Peach & Blue'],
+  ['Teal & Coral', 'Yellow & Black', 'Rose & Navy'],
+  ['Paper & Vermilion', 'Lilac & Purple', 'Ice & Blue'],
 ];
+// background, text, accent, optional card surface. IDs stay stable for saved trips.
 const palettes = [
-  ['#f7e8e5','#7f414f','#e3b4b4'], ['#f2eee2','#47563f','#bdc5a7'], ['#e5eaef','#344d65','#a5b8cc'],
-  ['#f0e7dc','#6b4e38','#d2bca2'], ['#f4e8de','#824c38','#e1b39c'], ['#e8eddc','#456356','#a8c3a9'],
-  ['#e5e9df','#3d5541','#b6c3a0'], ['#e6eff0','#39616a','#b0d0d3'], ['#f5e4d2','#8a4d29','#d9a977'],
-  ['#e9ede4','#3f554c','#aabcaa'], ['#efe9dc','#77603b','#cfbf91'], ['#f3dfd5','#8c3f34','#dca388'],
-  ['#f1e8df','#665044','#c6b39b'], ['#eee8f2','#695277','#c5b1d4'], ['#e6eced','#415c61','#a6bec3'],
-  ['#f5e3d8','#954c36','#dfa58c'], ['#e4eef0','#33606d','#abcbd1'], ['#f3edda','#826329','#dcc177'],
-  ['#e2e9df','#395943','#a6b89d'], ['#f1e8dd','#72543c','#c8b499'], ['#ece5df','#654e42','#c8b7a7'],
-  ['#e6edde','#41604a','#abc49b'], ['#f2e6d7','#80603b','#d2b78d'], ['#e2eae7','#3d5e59','#a0bbb1'],
-  ['#eae8df','#565d48','#bbc2a4'], ['#f3e7d9','#80573e','#d8b592'], ['#e2ebed','#3d606b','#a2c0ca'],
+  daisyPalettes.cyberpunk, ['#f2eee2','#253b28','#3e8b50'], ['#1642db','#ffffff','#f5e642'],
+  ['#ff6b26','#21130c','#182d9d'], daisyPalettes.dracula, ['#111111','#ffffff','#b9ff52'],
+  ['#c92132','#ffffff','#ffd652'], ['#cafa35','#16220a','#5a2bd1'], ['#27d9df','#092e48','#d02c72'],
+  ['#542cb1','#fff8dc','#ffbf47'], daisyPalettes.synthwave, ['#ffffff','#141414','#1642db'],
+  ['#f7a9cf','#510f33','#b91c5c'], ['#38126b','#ffffff','#c2ff53'], ['#10263f','#fff5de','#e7b85a'],
+  ['#a53b26','#fff7e9','#f8cf82'], ['#00634b','#ffffff','#a9f252'], ['#e7e9ed','#17191c','#4a5c79'],
+  daisyPalettes.forest, ['#322018','#fff0da','#ff9b51'], ['#ffc69c','#15335c','#2155d9'],
+  ['#063f46','#f4ffff','#ff886f'], ['#ffda22','#151515','#c51f35'], ['#f8dae3','#182b53','#b51856'],
+  ['#f5f0e4','#172d45','#bd3927'], ['#c9b7f5','#321269','#7624d8'], ['#def8ff','#0b3260','#006dc2'],
 ];
 export const themeLayouts = [
   { id:'journal', name:'Timeline journal', description:'Follow the day in time order, with notes and generous side images.' },
@@ -32,11 +35,16 @@ export const themeLayouts = [
   { id:'scrapbook', name:'Scrapbook', description:'Layered paper, tilted photographs, and handwritten-style headings.' },
   { id:'minimal', name:'Minimal itinerary', description:'A bold date column and clean, compact activity lists.' },
 ];
-export const themes = names.flatMap((group, i) => group.map((name, j) => ({ id: `theme-${i * 3 + j}`, name, background: palettes[i * 3 + j][0], ink: palettes[i * 3 + j][1], accent: palettes[i * 3 + j][2], layout: themeLayouts[(i * 3 + j) % themeLayouts.length].id })));
+export const themes = names.flatMap((group, i) => group.map((name, j) => ({ id: `theme-${i * 3 + j}`, name, background: palettes[i * 3 + j][0], ink: palettes[i * 3 + j][1], accent: palettes[i * 3 + j][2], surface: palettes[i * 3 + j][3] || palettes[i * 3 + j][0], layout: themeLayouts[(i * 3 + j) % themeLayouts.length].id })));
 export const categories = ['Explore', 'Food & drink', 'Stay', 'Transport', 'Free time'];
 export const statuses = ['Confirmed', 'Tentative', 'Optional'];
 export const uid = () => globalThis.crypto.randomUUID();
-export const themeFor = id => themes.find(t => t.id === id) || themes[1];
+export const themeFor = value => {
+  const trip=typeof value==='object' && value ? value : {themeId:value};
+  const base=themes.find(t=>t.id===trip.themeId) || themes[1];
+  return {...base,layout:trip.layoutId || base.layout,...trip.customColors,
+    surface:trip.customColors?.background || base.surface};
+};
 export function datesBetween(start, end) {
   const a = Date.parse(start + 'T12:00:00Z'), b = Date.parse(end + 'T12:00:00Z');
   if (!Number.isFinite(a) || !Number.isFinite(b) || b < a || (b - a) / 86400000 > 89) return [];
@@ -59,7 +67,7 @@ export function safeUrl(value) {
   try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? url.href : ''; } catch { return ''; }
 }
 export function safeImage(value) {
-  return typeof value === 'string' && (getActivityArt(value)?.src === value || getActivityArt(value)?.rasterSrc === value || /^assets\/(japan|food|temple)\.jpg$/.test(value) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) ? value : '';
+  return typeof value === 'string' && (getDestinationPhoto(value) || getActivityArt(value)?.src === value || getActivityArt(value)?.rasterSrc === value || /^assets\/(japan|food|temple)\.jpg$/.test(value) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) ? value : '';
 }
 const dateValid = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10) === d;
 function string(value, name, max = 500, required = false) {
@@ -71,6 +79,16 @@ export function validateTrip(input) {
   if (input.language && !['en','zh-CN','zh-TW'].includes(input.language)) throw new Error('Choose a supported language.');
   if (!dateValid(input.startDate) || !dateValid(input.endDate) || !datesBetween(input.startDate, input.endDate).length) throw new Error('Choose a valid trip date range of 1–90 days.');
   if (!themes.some(t => t.id === input.themeId)) throw new Error('Choose one of the 27 supported styles.');
+  if (input.layoutId != null && !themeLayouts.some(layout=>layout.id===input.layoutId)) throw new Error('Choose a supported layout.');
+  let customColors;
+  if(input.customColors != null){
+    customColors={};
+    for(const key of ['background','ink','accent']){
+      const color=input.customColors[key];
+      if(typeof color!=='string' || !/^#[0-9a-f]{6}$/i.test(color))throw new Error('Use a six-digit hex color.');
+      customColors[key]=color.toLowerCase();
+    }
+  }
   if (!Array.isArray(input.activities) || input.activities.length > 500) throw new Error('A trip can contain up to 500 activities.');
   const image = (v) => { if (v && (!safeImage(v) || v.length > 1500000)) throw new Error('Use a supported photo under 1.5 MB.'); return v || ''; };
   const ids = new Set();
@@ -79,6 +97,7 @@ export function validateTrip(input) {
     destination: string(input.destination, 'destination', 120, true), startDate: input.startDate, endDate: input.endDate,
     travelers: string(input.travelers ?? '', 'travelers', 250), tagline: string(input.tagline ?? '', 'trip description', 500),
     timezone: string(input.timezone ?? 'Asia/Tokyo', 'timezone', 80, true), themeId: input.themeId,
+    ...(input.layoutId ? {layoutId:input.layoutId} : {}), ...(customColors ? {customColors} : {}),
     coverImage: image(input.coverImage), activities: input.activities.map(a => {
       if (!a || !dateValid(a.date) || a.date < input.startDate || a.date > input.endDate) throw new Error('Every activity must fall within the trip dates.');
       if (ids.has(a.id)) throw new Error('Each activity needs a unique ID.');

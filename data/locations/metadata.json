@@ -1,0 +1,15 @@
+{
+  "source": "https://www.geonames.org/",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "snapshot": "2026-12-07",
+  "cityCount": 237728,
+  "countryCount": 252,
+  "coverage": "GeoNames cities500: cities over 500 inhabitants and administrative seats. Custom destinations remain supported.",
+  "inputs": {
+    "countryInfo.txt": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04",
+    "cities500.zip": "16f8d6af2fc976d7a3f0de3deeb0864d2d26c0a3cfe7ab4349d1230c32981965",
+    "timeZones.txt": "efa95af085ea8a6d41f876c64649f6e38feda01b1e6f612d5765067f50114de2",
+    "admin1CodesASCII.txt": "2e4867f5397acb056ea26377601b57af37cb4c81399770225018e9e439e91ad3"
+  }
+}
