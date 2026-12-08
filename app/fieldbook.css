@@ -1,4 +1,7 @@
 /* Travel Now's fieldbook shell. Slide themes remain independently selectable. */
+.activity-order-control{display:flex;justify-content:flex-end;margin:0 0 14px}
+.activity-order-control>label{display:flex;flex-direction:row;align-items:center;gap:10px;font-size:12px;margin:0}
+.activity-order-control .dropdown{width:150px}.activity-order-control .dropdown-trigger{min-height:40px;font-size:12px}
 .theme-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:22px 0}
 .theme-steps button{display:flex;align-items:center;gap:9px;padding:13px 10px;border:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;cursor:pointer}
 .theme-steps b{display:grid;place-items:center;width:25px;height:25px;flex-shrink:0;border:1px solid currentColor;border-radius:50%;font-size:12px}
