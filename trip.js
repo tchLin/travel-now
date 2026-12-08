@@ -81,6 +81,7 @@ export function validateTrip(input) {
   if (!dateValid(input.startDate) || !dateValid(input.endDate) || !datesBetween(input.startDate, input.endDate).length) throw new Error('Choose a valid trip date range of 1–90 days.');
   if (!themes.some(t => t.id === input.themeId)) throw new Error('Choose one of the 27 supported styles.');
   if (input.layoutId != null && !themeLayouts.some(layout=>layout.id===input.layoutId)) throw new Error('Choose a supported layout.');
+  if (input.activityOrder != null && !['time','manual'].includes(input.activityOrder)) throw new Error('Choose a supported activity order.');
   let customColors;
   if(input.customColors != null){
     customColors={};
@@ -99,6 +100,7 @@ export function validateTrip(input) {
     travelers: string(input.travelers ?? '', 'travelers', 250), tagline: string(input.tagline ?? '', 'trip description', 500),
     timezone: string(input.timezone ?? 'Asia/Tokyo', 'timezone', 80, true), themeId: input.themeId,
     ...(input.layoutId ? {layoutId:input.layoutId} : {}), ...(customColors ? {customColors} : {}),
+    ...(input.activityOrder ? {activityOrder:input.activityOrder} : {}),
     coverImage: image(input.coverImage), ...(input.coverImage&&input.coverPhotoCredit ? {coverPhotoCredit:normalizePhotoCredit(input.coverPhotoCredit)} : {}), activities: input.activities.map(a => {
       if (!a || !dateValid(a.date) || a.date < input.startDate || a.date > input.endDate) throw new Error('Every activity must fall within the trip dates.');
       if (ids.has(a.id)) throw new Error('Each activity needs a unique ID.');
@@ -125,10 +127,25 @@ export function publicTrip(trip, { includeCosts = false } = {}) {
   copy.activities = copy.activities.map(({ privateNotes, ...a }) => ({ ...a, ...(includeCosts ? {} : { cost: null }) }));
   return copy;
 }
+export function orderedActivities(trip) {
+  const activities=[...trip.activities];
+  if(trip.activityOrder==='manual')return activities;
+  // HH:MM is a wall-clock value in the trip timezone. Stable ties retain the
+  // existing order, and activities without a time follow the scheduled ones.
+  return activities.sort((a,b)=>a.date.localeCompare(b.date)||(a.startTime||'99:99').localeCompare(b.startTime||'99:99'));
+}
+export function activitiesForDay(trip,date){return orderedActivities(trip).filter(a=>a.date===date);}
+export function reorderActivity(trip,id,targetId){
+  const next=structuredClone(trip),items=orderedActivities(next);
+  const from=items.findIndex(a=>a.id===id),to=items.findIndex(a=>a.id===targetId);
+  if(from<0||to<0||from===to||items[from].date!==items[to].date)return null;
+  const [item]=items.splice(from,1);items.splice(to,0,item);
+  return {...next,activities:items,activityOrder:'manual'};
+}
 export function slidesFor(trip) {
   const slides = [{ type: 'cover' }];
   for (const date of datesBetween(trip.startDate, trip.endDate)) {
-    const items = trip.activities.filter(a => a.date === date);
+    const items = activitiesForDay(trip,date);
     if (!items.length) slides.push({ type: 'day', date, activities: [], part: 1 });
     else for (let i = 0; i < items.length; i += 3) slides.push({ type: 'day', date, activities: items.slice(i, i + 3), part: i / 3 + 1 });
   }

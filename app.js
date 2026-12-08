@@ -1,7 +1,7 @@
 import { enhancePhotoSearch } from './photo-search-ui.js';
 import { decodePhoto, encodePhoto } from './photo-processing.js';
 import { colorFamilies, colorTones, paletteMatches, textContrast } from './theme-options.js';
-import { themes, themeLayouts, destinations, categories, statuses, uid, demoTrip, newTrip, validateTrip, datesBetween, dateLabel as formatDate, themeFor, mapsUrl, escapeHTML as e, safeImage, safeUrl, slidesFor } from './trip.js';
+import { activitiesForDay, orderedActivities, reorderActivity, themes, themeLayouts, destinations, categories, statuses, uid, demoTrip, newTrip, validateTrip, datesBetween, dateLabel as formatDate, themeFor, mapsUrl, escapeHTML as e, safeImage, safeUrl, slidesFor } from './trip.js';
 import { renderDeck, portableTrip, zipFiles } from './export.js';
 import { translate, localizeUI, languages } from './i18n.js';
 import { enhanceDropdowns, closeDropdowns } from './dropdowns.js';
@@ -170,7 +170,7 @@ function render() {
   if (creating || !trip.destination) { renderWelcome(); return; }
   const days = datesBetween(trip.startDate, trip.endDate), theme = themeFor(trip);
   if (!days.includes(selectedDay)) selectedDay = days[0];
-  const items = trip.activities.filter(a => a.date === selectedDay);
+  const items = activitiesForDay(trip,selectedDay);
   document.title = `${trip.title} · Travel Now`;
   $('#app').innerHTML = `<header class="topbar editor-topbar"><a class="brand" href="#" data-action="home">${icon('compass')}<span>travel<span class="brand-light">now</span><span class="brand-period">.</span></span></a><div class="top-actions">${languageControl()}${btn('new',icon('plus'),'quiet','aria-label="New trip"')}<span class="save-state">${icon('check')}${e(saveState)}</span>${btn('import', `${icon('upload')}<span>Import trip</span>`, 'quiet')}${btn('share', `${icon('download')}<span class="desktop-label">Export & share</span><span class="mobile-label">Export</span>`, 'primary','data-tour="export"')}${btn('mobile-tools','More','quiet mobile-tools-button','aria-haspopup="dialog"')}</div></header>
   <div class="workspace"><aside class="sidebar"><div class="side-top">${btn('new', `${icon('plus')} New trip`, 'new-trip')}</div><div class="current-trip"><strong>${e(trip.title)}</strong><span>${e(trip.destination)} · ${days.length} ${days.length === 1 ? 'day' : 'days'}</span></div><nav aria-label="Trip sections">${[['itinerary','calendar','Itinerary'],['styles','palette','Themes & styles'],['details','settings','Trip details']].map(([id, ic, label]) => `<button data-action="tab" data-tab="${id}" class="nav-item ${tab === id ? 'active' : ''}" ${tab === id ? 'aria-current="page"' : ''}>${icon(ic)}${label}${id === 'styles' ? '<span class="count">27</span>' : ''}</button>`).join('')}</nav><div class="days-nav">${days.map((date, i) => `<button data-action="day" data-date="${date}" class="day-item ${date === selectedDay && tab === 'itinerary' ? 'active' : ''}"><span class="day-number">${String(i+1).padStart(2,'0')}</span><span><strong>${dateLabel(date, { weekday: 'long' })}</strong><small>${dateLabel(date)}</small></span><span class="day-count">${trip.activities.filter(a => a.date === date).length}</span></button>`).join('')}</div></aside>
@@ -180,7 +180,7 @@ function render() {
   <div class="theme-toolbar"><span>${icon('palette')}<span>Theme</span><strong>${e(theme.name)}</strong></span>${btn('styles','Choose a theme','outline')}</div>
   <div class="section-tabs" role="tablist" aria-label="Editor sections">${[['itinerary','Itinerary'],['styles','Themes & styles'],['details','Trip details']].map(([id,label]) => `<button id="tab-${id}" role="tab" aria-controls="editor-panel" data-tour="${id==='styles'?'themes':id}" aria-selected="${tab === id}" data-action="tab" data-tab="${id}" class="${tab === id ? 'selected' : ''}">${label}</button>`).join('')}<span>${trip.activities.length} activities planned</span></div>
   ${tab==='itinerary' ? mobileDays(days) : ''}
-  <section id="editor-panel" class="editor-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-${tab}">${tab === 'itinerary' ? `<div class="editor-grid"><section class="itinerary"><div class="section-heading"><div><span class="overline">DAY ${String(days.indexOf(selectedDay)+1).padStart(2,'0')}</span><h2>${dateLabel(selectedDay, { weekday:'long', month:'long', day:'numeric' })}</h2></div>${btn('add', `${icon('plus')} Add activity`, 'primary','data-tour="activities"')}</div><div class="activity-list">${items.length ? items.map((a,i) => activityCard(a,i,items.length)).join('') : `<div class="empty-state"><h3>No activities yet</h3>${btn('add', 'Add activity', 'outline')}</div>`}</div>${btn('add', `${icon('plus')} Add activity`, 'add-more')}<div class="itinerary-foot"><span>Drag to reorder · All times in ${e(trip.timezone)}</span>${undoTrip ? btn('undo','Undo last change','text-button') : ''}</div></section>${previewPanel(theme)}</div>` : tab === 'styles' ? stylesPanel() : detailsPanel()}</section>
+  <section id="editor-panel" class="editor-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-${tab}">${tab === 'itinerary' ? `<div class="editor-grid"><section class="itinerary"><div class="section-heading"><div><span class="overline">DAY ${String(days.indexOf(selectedDay)+1).padStart(2,'0')}</span><h2>${dateLabel(selectedDay, { weekday:'long', month:'long', day:'numeric' })}</h2></div>${btn('add', `${icon('plus')} Add activity`, 'primary','data-tour="activities"')}</div><div class="activity-order-control"><label><span>Sort</span><select name="activityOrder"><option value="time" ${trip.activityOrder!=='manual'?'selected':''}>By time</option><option value="manual" ${trip.activityOrder==='manual'?'selected':''}>Manual order</option></select></label></div><div class="activity-list">${items.length ? items.map((a,i) => activityCard(a,i,items.length)).join('') : `<div class="empty-state"><h3>No activities yet</h3>${btn('add', 'Add activity', 'outline')}</div>`}</div>${btn('add', `${icon('plus')} Add activity`, 'add-more')}<div class="itinerary-foot"><span>Drag to reorder · All times in ${e(trip.timezone)}</span>${undoTrip ? btn('undo','Undo last change','text-button') : ''}</div></section>${previewPanel(theme)}</div>` : tab === 'styles' ? stylesPanel() : detailsPanel()}</section>
   </main></div>`;
   localizeUI($('#app'), language);
   enhanceLocations($('#app'),{language,translate:t}); enhanceDropdowns($('#app'));
@@ -346,7 +346,12 @@ async function exportTrip(format, button) {
   } catch(err) { $('#dialog .form-error').textContent = t(err.message || 'Export failed. Please try again.'); }
   finally { button.disabled=false; }
 }
-function moveActivity(id, direction) { const next=structuredClone(trip), a=next.activities.find(a=>a.id===id), list=next.activities.filter(x=>x.date===a.date), other=list[list.indexOf(a)+direction]; if(!other)return; const i=next.activities.indexOf(a), j=next.activities.indexOf(other); [next.activities[i],next.activities[j]]=[next.activities[j],next.activities[i]]; commit(next,'Activity order updated.'); }
+function moveActivity(id, direction) {
+  const activity=trip.activities.find(a=>a.id===id);if(!activity)return;
+  const items=activitiesForDay(trip,activity.date),target=items[items.findIndex(a=>a.id===id)+direction];
+  const next=target&&reorderActivity(trip,id,target.id);
+  if(next)commit(next,'Activity order updated.');
+}
 document.addEventListener('click', event => {
   const b=event.target.closest('[data-action]'); if(!b)return; const action=b.dataset.action; event.preventDefault();
   if(action==='close') $('#dialog').close();
@@ -404,6 +409,12 @@ document.addEventListener('submit', event => {
 document.addEventListener('invalid',event=>{if(event.target.setCustomValidity)event.target.setCustomValidity(t('Please check this field.'));},true);
 document.addEventListener('input',event=>{event.target.setCustomValidity?.('');if(event.target.id==='destination-photo-search'){$('#destination-photo-gallery').innerHTML=destinationPhotoCards(event.target.value,event.target.closest('form').elements.image.value);}if(event.target.name==='hoursText')$('#activity-form').elements.hoursKind.value='manual';if(['place','title','mapUrl'].includes(event.target.name))updateMapPreview();});
 document.addEventListener('change',async event=>{
+  if(event.target.name==='activityOrder'){
+    const activityOrder=event.target.value;
+    const next={...trip,activities:activityOrder==='manual'?orderedActivities(trip):trip.activities,activityOrder};
+    if(commit(next))$('[name="activityOrder"]')?.parentElement.querySelector('[role="combobox"]')?.focus({preventScroll:true});
+    return;
+  }
   if(event.target.matches('[data-theme-color]')){
     const field=event.target.dataset.themeColor,current=themeFor(trip);
     if(!['background','ink','accent'].includes(field))return;
@@ -432,7 +443,7 @@ document.addEventListener('change',async event=>{
 });
 document.addEventListener('dragstart',event=>{const card=event.target.closest('.activity-card');if(card){dragId=card.dataset.id;event.dataTransfer.setData('text/plain',dragId);event.dataTransfer.effectAllowed='move';card.classList.add('dragging');}});
 document.addEventListener('dragover',event=>{if(event.target.closest('.activity-card'))event.preventDefault();});
-document.addEventListener('drop',event=>{const card=event.target.closest('.activity-card');if(!card||!dragId||card.dataset.id===dragId)return;event.preventDefault();const next=structuredClone(trip),from=next.activities.findIndex(a=>a.id===dragId),to=next.activities.findIndex(a=>a.id===card.dataset.id);if(from<0||to<0)return;const [item]=next.activities.splice(from,1);next.activities.splice(to,0,item);commit(next,'Activity order updated.');dragId=null;});
+document.addEventListener('drop',event=>{const card=event.target.closest('.activity-card');if(!card||!dragId||card.dataset.id===dragId)return;event.preventDefault();const next=reorderActivity(trip,dragId,card.dataset.id);if(next)commit(next,'Activity order updated.');dragId=null;});
 document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.dragging').forEach(el=>el.classList.remove('dragging'));});
 $('#dialog').addEventListener('close',()=>disposePhotoSearch());
 $('#dialog').addEventListener('click',event=>{if(event.target===$('#dialog')){const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)event.target.close();}});

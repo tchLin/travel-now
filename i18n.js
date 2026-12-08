@@ -4,6 +4,10 @@ import { openingHoursMessages } from './opening-hours.js';
 export const languages = ['en', 'zh-CN', 'zh-TW'];
 // Canonical values remain English in JSON. Only interface labels are translated.
 const strings = {
+  'Sort': ['排序','排序'],
+  'By time': ['按时间','依時間'],
+  'Manual order': ['手动排序','手動排序'],
+  'Choose a supported activity order.': ['请选择有效的排序方式。','請選擇有效的排序方式。'],
   'Built-in photos': ['内建照片','內建照片'],
   'Search place photos': ['搜索景点照片','搜尋景點照片'],
   'Search built-in photos': ['搜索内建照片','搜尋內建照片'],
