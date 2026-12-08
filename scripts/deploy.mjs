@@ -7,7 +7,7 @@ const run = (args, cwd = process.cwd()) => execFileSync('git', args, { cwd, enco
 const remote = run(['remote', 'get-url', 'origin']);
 const sourceCommit = run(['rev-parse', '--short', 'HEAD']);
 const output = resolve('dist');
-const dir = await mkdtemp(join(tmpdir(), 'travel-now-pages-'));
+const dir = await mkdtemp(join(tmpdir(), 'tripfold-pages-'));
 try {
   run(['init', '-b', 'gh-pages'], dir);
   run(['remote', 'add', 'origin', remote], dir);
@@ -21,7 +21,7 @@ try {
   run(['add', '--all'], dir);
   const changed = run(['status', '--porcelain'], dir);
   if (changed) {
-    run(['-c', 'user.name=Travel Now deploy', '-c', 'user.email=106881779+tchLin@users.noreply.github.com', 'commit', '-m', `Deploy Travel Now from ${sourceCommit}`], dir);
+    run(['-c', 'user.name=Tripfold deploy', '-c', 'user.email=106881779+tchLin@users.noreply.github.com', 'commit', '-m', `Deploy Tripfold from ${sourceCommit}`], dir);
     run(['push', 'origin', 'HEAD:gh-pages'], dir);
     console.log('Published static files to gh-pages. GitHub Pages will finish deploying shortly.');
   } else console.log('The published files already match this build.');

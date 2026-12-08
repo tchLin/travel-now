@@ -6,7 +6,7 @@ import { demoTrip, themes, themeLayouts } from '../app/trip.js';
 import { translate } from '../app/i18n.js';
 
 test('phone navigation reveals the requested panel and makes theme selection visible',async t=>{
-  const window=new Window({url:'https://example.com/travel-now/',settings:{enableJavaScriptEvaluation:false,enableCSSFileLoading:false,enableIframePageLoading:false}});
+  const window=new Window({url:'https://example.com/tripfold/',settings:{enableJavaScriptEvaluation:false,enableCSSFileLoading:false,enableIframePageLoading:false}});
   window.happyDOM.setViewport({width:390,height:844});
   for(const name of ['document','localStorage','location','Event','KeyboardEvent','NodeFilter','FormData','innerHeight','innerWidth'])globalThis[name]=window[name];
   globalThis.addEventListener=window.addEventListener.bind(window);globalThis.setTimeout=window.setTimeout.bind(window);globalThis.clearTimeout=window.clearTimeout.bind(window);

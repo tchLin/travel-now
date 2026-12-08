@@ -1,9 +1,9 @@
 {
-  "name": "travel-now",
+  "name": "tripfold",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A cozy trip studio with portable HTML slides and editable JSON itineraries.",
+  "description": "Tripfold: plan itineraries and export portable HTML slides, PDFs, and editable JSON backups.",
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",

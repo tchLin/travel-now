@@ -1,10 +1,10 @@
-# Travel Now
+# Tripfold
 
 A personal travel fieldbook for turning family and friend itineraries into portable HTML slide decks.
 
 The editor uses an ink-blue, warm-paper, and vermilion identity: a photographic opening spread, a fieldbook setup form, indexed days, and ruled itinerary rows. Its shell is independent of the 27 export themes. Motion stays brief and respects reduced-motion preferences. The interface supports English, Simplified Chinese, and Traditional Chinese without adding runtime dependencies.
 
-**Live app:** <https://tchlin.github.io/travel-now/>
+**Live app:** <https://tchlin.github.io/tripfold/>
 
 ## Run locally
 
@@ -28,7 +28,7 @@ npm run build
 
 ## Free public hosting on GitHub Pages
 
-The public repository is <https://github.com/tchLin/travel-now>. GitHub Pages serves the built site from the root of the `gh-pages` branch. No paid hosting plan, custom domain, backend, or API key is required.
+The public repository is <https://github.com/tchLin/tripfold>. GitHub Pages serves the built site from the root of the `gh-pages` branch. No paid hosting plan, custom domain, backend, or API key is required.
 
 To publish an update after pushing your source changes to `main`:
 
@@ -39,6 +39,8 @@ npm run deploy
 This checks, tests, and builds the app, then creates a temporary checkout and pushes `dist/` to `gh-pages`. It preserves the branch's history and never force-pushes. GitHub Pages must be configured once to deploy from `gh-pages` at `/`. The build includes `.nojekyll`. Authentication uses your existing Git SSH/HTTPS setup.
 
 The source repository and app are public. Each visitor's edited itinerary remains in their own browser until they download or share an export.
+
+Tripfold retains the original `travel-now:*` browser storage keys and JSON schema version 1 for compatibility. Existing trips remain available on the same browser origin, including the renamed GitHub Pages path. Moving to a custom domain changes the origin; export a JSON backup before that move and import it on the new domain.
 
 ## Try it
 

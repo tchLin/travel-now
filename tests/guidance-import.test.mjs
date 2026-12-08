@@ -5,7 +5,7 @@ import { Window } from 'happy-dom';
 import { demoTrip } from '../app/trip.js';
 
 test('accepted arrival guidance resumes on Details after importing a trip', async()=>{
-  const window=new Window({url:'https://example.com/travel-now/',settings:{enableJavaScriptEvaluation:false,enableCSSFileLoading:false,enableIframePageLoading:false}});
+  const window=new Window({url:'https://example.com/tripfold/',settings:{enableJavaScriptEvaluation:false,enableCSSFileLoading:false,enableIframePageLoading:false}});
   for(const name of ['document','localStorage','location','Event','KeyboardEvent','NodeFilter','FormData','innerHeight','innerWidth'])globalThis[name]=window[name];
   globalThis.addEventListener=window.addEventListener.bind(window);
   globalThis.setTimeout=window.setTimeout.bind(window);

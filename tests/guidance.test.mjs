@@ -4,7 +4,7 @@ import { Window } from 'happy-dom';
 import { createArrivalGuidance, guidanceMessages, guidanceSessionKey } from '../app/guidance.js';
 
 function fixture(options = {}) {
-  const window = new Window({ url:'https://example.com/travel-now/' });
+  const window = new Window({ url:'https://example.com/tripfold/' });
   const document = window.document;
   document.body.innerHTML = '<form id="setup-form"><input name="destination"></form><button data-tour="activities">Add activity</button>';
   const guidance = createArrivalGuidance({ document, storage:window.sessionStorage, ...options });

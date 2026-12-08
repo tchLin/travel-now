@@ -3,7 +3,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { activityArt } from '../app/activity-art.js';
 
-// Original Travel Now vector drawings. Each activity has its own composition;
+// Original Tripfold vector drawings. Each activity has its own composition;
 // region-specific architecture, foliage, food, and craft details recur as a visual language.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const palettes = {

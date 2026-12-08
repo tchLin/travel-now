@@ -76,7 +76,7 @@ function string(value, name, max = 500, required = false) {
   return value;
 }
 export function validateTrip(input) {
-  if (!input || input.schemaVersion !== 1) throw new Error('This file needs Travel Now schemaVersion 1.');
+  if (!input || input.schemaVersion !== 1) throw new Error('This file needs Tripfold schemaVersion 1.');
   if (input.language && !['en','zh-CN','zh-TW'].includes(input.language)) throw new Error('Choose a supported language.');
   if (!dateValid(input.startDate) || !dateValid(input.endDate) || !datesBetween(input.startDate, input.endDate).length) throw new Error('Choose a valid trip date range of 1–90 days.');
   if (!themes.some(t => t.id === input.themeId)) throw new Error('Choose one of the 27 supported styles.');

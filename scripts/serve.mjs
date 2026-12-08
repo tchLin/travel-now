@@ -24,5 +24,5 @@ return http.createServer(async (req, res) => {
 }
 if(process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const server = createStaticServer();
-  server.listen(Number(process.env.PORT || 5173), '127.0.0.1', () => console.log(`Travel Now: http://127.0.0.1:${server.address().port}`));
+  server.listen(Number(process.env.PORT || 5173), '127.0.0.1', () => console.log(`Tripfold: http://127.0.0.1:${server.address().port}`));
 }

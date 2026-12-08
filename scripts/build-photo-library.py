@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image,ImageOps
 from concurrent.futures import ThreadPoolExecutor
 source=json.loads(Path('docs/photo-catalog-source.json').read_text());output=Path('app/assets/photos');output.mkdir(exist_ok=True)
-cache=Path('/tmp/travel-now-selected-photos');cache.mkdir(exist_ok=True)
+cache=Path('/tmp/tripfold-selected-photos');cache.mkdir(exist_ok=True)
 records=[]
 def plain(s):return html.unescape(re.sub('<[^>]+>','',s)).strip()
 def build(entry):
@@ -15,7 +15,7 @@ def build(entry):
  download_url=re.sub(r'/\d+px-', '/1920px-',info['thumburl'].split('?')[0])
  original=cache/(id+'.jpg')
  if not original.exists():
-  request=urllib.request.Request(download_url,headers={'User-Agent':'TravelNowPhotoLibrary/1.0'})
+  request=urllib.request.Request(download_url,headers={'User-Agent':'TripfoldPhotoLibrary/1.0'})
   for attempt in range(4):
    try:
     with urllib.request.urlopen(request,timeout=45) as response:original.write_bytes(response.read())

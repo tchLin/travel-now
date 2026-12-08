@@ -14,6 +14,7 @@ import { renderHours } from './hours-view.js';
 import { artworkRegions, getActivityArt, activityArtLabel, artworkRegionForDestination, filterActivityArt } from './activity-art.js';
 const $ = selector => document.querySelector(selector);
 let disposePhotoSearch=()=>{};
+// Keep legacy storage keys so the Tripfold rename preserves existing browser data.
 const key = 'travel-now:trip:v1';
 let language = 'en', creating = false, tourStep = -1;
 try { language = localStorage.getItem('travel-now:language') || 'en'; } catch {}
@@ -55,9 +56,9 @@ function defaultCurrency(destination) {
 }
 function renderWelcome() {
   const draft = newTrip();
-  document.title = `${t('New trip')} · Travel Now`;
+  document.title = `${t('New trip')} · Tripfold`;
   $('#app').innerHTML = `<header class="topbar welcome-topbar">
-    <a class="brand" href="#" data-action="home">${icon('compass')}<span>travel<span class="brand-light">now</span><span class="brand-period">.</span></span></a>
+    <a class="brand" href="#" data-action="home">${icon('compass')}<span>Trip<span class="brand-light">fold</span><span class="brand-period">.</span></span></a>
 
     <div class="top-actions">${languageControl()}${btn('import',`${icon('upload')} Import trip`,'quiet')}</div>
   </header>
@@ -171,8 +172,8 @@ function render() {
   const days = datesBetween(trip.startDate, trip.endDate), theme = themeFor(trip);
   if (!days.includes(selectedDay)) selectedDay = days[0];
   const items = activitiesForDay(trip,selectedDay);
-  document.title = `${trip.title} · Travel Now`;
-  $('#app').innerHTML = `<header class="topbar editor-topbar"><a class="brand" href="#" data-action="home">${icon('compass')}<span>travel<span class="brand-light">now</span><span class="brand-period">.</span></span></a><div class="top-actions">${languageControl()}${btn('new',icon('plus'),'quiet','aria-label="New trip"')}<span class="save-state">${icon('check')}${e(saveState)}</span>${btn('import', `${icon('upload')}<span>Import trip</span>`, 'quiet')}${btn('share', `${icon('download')}<span class="desktop-label">Export & share</span><span class="mobile-label">Export</span>`, 'primary','data-tour="export"')}${btn('mobile-tools','More','quiet mobile-tools-button','aria-haspopup="dialog"')}</div></header>
+  document.title = `${trip.title} · Tripfold`;
+  $('#app').innerHTML = `<header class="topbar editor-topbar"><a class="brand" href="#" data-action="home">${icon('compass')}<span>Trip<span class="brand-light">fold</span><span class="brand-period">.</span></span></a><div class="top-actions">${languageControl()}${btn('new',icon('plus'),'quiet','aria-label="New trip"')}<span class="save-state">${icon('check')}${e(saveState)}</span>${btn('import', `${icon('upload')}<span>Import trip</span>`, 'quiet')}${btn('share', `${icon('download')}<span class="desktop-label">Export & share</span><span class="mobile-label">Export</span>`, 'primary','data-tour="export"')}${btn('mobile-tools','More','quiet mobile-tools-button','aria-haspopup="dialog"')}</div></header>
   <div class="workspace"><aside class="sidebar"><div class="side-top">${btn('new', `${icon('plus')} New trip`, 'new-trip')}</div><div class="current-trip"><strong>${e(trip.title)}</strong><span>${e(trip.destination)} · ${days.length} ${days.length === 1 ? 'day' : 'days'}</span></div><nav aria-label="Trip sections">${[['itinerary','calendar','Itinerary'],['styles','palette','Themes & styles'],['details','settings','Trip details']].map(([id, ic, label]) => `<button data-action="tab" data-tab="${id}" class="nav-item ${tab === id ? 'active' : ''}" ${tab === id ? 'aria-current="page"' : ''}>${icon(ic)}${label}${id === 'styles' ? '<span class="count">27</span>' : ''}</button>`).join('')}</nav><div class="days-nav">${days.map((date, i) => `<button data-action="day" data-date="${date}" class="day-item ${date === selectedDay && tab === 'itinerary' ? 'active' : ''}"><span class="day-number">${String(i+1).padStart(2,'0')}</span><span><strong>${dateLabel(date, { weekday: 'long' })}</strong><small>${dateLabel(date)}</small></span><span class="day-count">${trip.activities.filter(a => a.date === date).length}</span></button>`).join('')}</div></aside>
   <main><div class="page-heading"><div><h1>${e(trip.title)}</h1><div class="trip-meta"><span>${icon('calendar')}${dateLabel(trip.startDate)} – ${dateLabel(trip.endDate, { month: 'short', day: 'numeric', year: 'numeric' })}</span>${trip.travelers?`<span data-user-content>${icon('group')}${e(trip.travelers)}</span>`:''}</div></div>${btn('preview', `${icon('play')}<span class="desktop-label">Preview slides</span><span class="mobile-label">Preview</span>`, 'outline','data-tour="preview"')}</div>
   ${trip.id === 'kyoto-demo' ? `<div class="example-notice"><span class="mobile-label">Example trip</span><span class="desktop-label">This is the Kyoto example, not a destination requirement.</span>${btn('new','Start your own trip','text-button')}</div>` : ''}
@@ -341,7 +342,7 @@ async function exportTrip(format, button) {
     if (format !== 'html' && new Blob([json]).size > 25 * 1024 * 1024) throw new Error('This backup exceeds the 25 MB import limit. Remove a few photos before exporting JSON or ZIP.');
     if(format==='html') download(new Blob([html],{type:'text/html'}),`${name}.html`);
     if(format==='json') download(new Blob([json],{type:'application/json'}),`${name}.json`);
-    if(format==='zip') download(zipFiles({[`${name}.html`]:html,[`${name}.json`]:json,'READ-ME.txt':`TRAVEL NOW\n\n${t('Open the HTML file in a browser. Photos work offline; map links need internet. Use Previous/Next or arrow keys to navigate. Print / PDF opens printing.')}\n\n${t('Import the JSON file in Travel Now to edit again. JSON contains private notes and costs; keep it private.')}\n`}),`${name}.zip`);
+    if(format==='zip') download(zipFiles({[`${name}.html`]:html,[`${name}.json`]:json,'READ-ME.txt':`TRIPFOLD\n\n${t('Open the HTML file in a browser. Photos work offline; map links need internet. Use Previous/Next or arrow keys to navigate. Print / PDF opens printing.')}\n\n${t('Import the JSON file in Tripfold to edit again. JSON contains private notes and costs; keep it private.')}\n`}),`${name}.zip`);
     notify('Your trip is ready to download.');
   } catch(err) { $('#dialog .form-error').textContent = t(err.message || 'Export failed. Please try again.'); }
   finally { button.disabled=false; }
