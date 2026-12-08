@@ -9,7 +9,7 @@ https://cdn.jsdelivr.net/npm/daisyui@5.5.14/theme/dracula.css
 https://cdn.jsdelivr.net/npm/daisyui@5.5.14/theme/synthwave.css
 https://cdn.jsdelivr.net/npm/daisyui@5.5.14/theme/forest.css
 
-Travel Now adapts base-100, base-content, primary and base-200 as
+Tripfold adapts base-100, base-content, primary and base-200 as
 background, ink, accent and card surface in ../../daisyui-palettes.js.
 OKLCH values are converted to sRGB hex, with out-of-gamut channels clipped.
 Display names: Yellow & Pink, Charcoal & Pink, Indigo & Neon, Black & Green.
